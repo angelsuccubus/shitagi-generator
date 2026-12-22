@@ -876,7 +876,15 @@ html,body{background:var(--band)!important}
 .abar:not([hidden]){grid-template-columns:minmax(0,.7fr) minmax(0,1.5fr) minmax(0,1.5fr)!important}
 .abar button{padding:4px 6px!important;font-size:13px!important}
 .dch .sw{flex:none}
-.hero2 .htitle{margin:-14px -10px 0;padding:22px 16px 24px}
+.heroT{grid-template-columns:1fr;padding-top:20px}
+.heroT .talk{grid-column:1/-1;width:100%;box-sizing:border-box;display:grid;gap:20px;padding:4px 8px 56px;position:relative}
+.heroT .hb{margin:0!important;padding:11px 18px;font-size:16px!important;width:fit-content}
+.heroT .hb em{white-space:nowrap;font-size:21px}
+.heroT .hb.l{justify-self:start}.heroT .hb.r{justify-self:end}
+.heroT .hb.l::after{left:30px}.heroT .hb.r::after{left:auto;right:24px}
+.heroT .hheart{display:block!important;height:auto;left:auto;right:52px;top:16px;width:38px}
+.heroT .hheart.b{right:auto;left:44px;top:112px;width:28px;color:var(--cy);transform:rotate(10deg)}
+.heroT .hheart.b{top:auto!important;bottom:62px}
 @media(min-width:900px){.abar:not([hidden]){display:none!important}}
 /* スマホ：ページ全体は動かさず、中身だけをスクロールする（下のメニューが浮くのを防ぐ） */
 @media(max-width:899px){html{height:100%;overflow:hidden!important}body{height:100%;height:100dvh;box-sizing:border-box;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}body.lock{position:static!important}body.lock,body:has(>.modal:not([hidden])){overflow:hidden!important}}
@@ -1551,7 +1559,7 @@ async function toImg(){
 function showRes(){const e=$('.bxn.ttl');if(!e||matchMedia('(min-width:900px)').matches)return;sBox().scrollTo({top:e.getBoundingClientRect().top+sBox().scrollTop-10,behavior:'instant'})}
 function doImport(t){let o;try{o=JSON.parse(t)}catch(e){toast('読み込めないデータです');return}if(!o||o.app!=='shitagi-gen'||!Array.isArray(o.saved)){toast('下着ジェネレーターのデータではないようです');return}const a=norS(o).saved;S.saved=S.saved.concat(a).slice(0,200);commit();toast(a.length+'件を読み込みました')}
 function openGuide(){openM(`<div class="guide">
-<div class="hero hero2"><div class="htitle"><span>AIチャット・ロールプレイ用　※18歳以上専用</span><b><em>下着</em>ジェネレーター</b></div></div>
+<div class="hero heroT"><div class="talk"><svg class="hheart " viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20C5 14.500 2 11 2 7a5 5 0 0 1 10-1.500A5 5 0 0 1 22 7c0 4-3 7.500-10 13z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><svg class="hheart b" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20C5 14.500 2 11 2 7a5 5 0 0 1 10-1.500A5 5 0 0 1 22 7c0 4-3 7.500-10 13z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><p class="hb l">毎日おなじの<br>ばっかり<br>着てるかも…</p><p class="hb pk r">そんな時は<br><em>このツール！</em></p></div><div class="htitle"><span>AIチャット・ロールプレイ用　※18歳以上専用</span><b><em>下着</em>ジェネレーター</b></div></div>
 <p>AIチャットのロールプレイで、自分が着ている下着を決めるツールです。絵と説明文ができて、<mark>そのままチャットに貼れます</mark>。</p>
 <p class="sh">使い方</p><ol class="gsteps">
 <li><b>性別・気分・シーンを選ぶ</b><span>「セクシー度」で、普段使いからがっつりまで変えられます。</span></li>
