@@ -876,7 +876,7 @@ html,body{background:var(--band)!important}
 .abar:not([hidden]){grid-template-columns:minmax(0,.7fr) minmax(0,1.5fr) minmax(0,1.5fr)!important}
 .abar button{padding:4px 6px!important;font-size:13px!important}
 .dch .sw{flex:none}
-.hi1 .art{display:block;width:158px;max-height:none;margin:0 auto 46px}.hi2 .hi{display:block;width:124px;height:124px;margin:0 auto 52px}.hero2 .hc{min-height:236px}
+.hero2 .htitle{margin:-14px -10px 0;padding:22px 16px 24px}
 @media(min-width:900px){.abar:not([hidden]){display:none!important}}
 /* スマホ：ページ全体は動かさず、中身だけをスクロールする（下のメニューが浮くのを防ぐ） */
 @media(max-width:899px){html{height:100%;overflow:hidden!important}body{height:100%;height:100dvh;box-sizing:border-box;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}body.lock{position:static!important}body.lock,body:has(>.modal:not([hidden])){overflow:hidden!important}}
@@ -1551,11 +1551,7 @@ async function toImg(){
 function showRes(){const e=$('.bxn.ttl');if(!e||matchMedia('(min-width:900px)').matches)return;sBox().scrollTo({top:e.getBoundingClientRect().top+sBox().scrollTop-10,behavior:'instant'})}
 function doImport(t){let o;try{o=JSON.parse(t)}catch(e){toast('読み込めないデータです');return}if(!o||o.app!=='shitagi-gen'||!Array.isArray(o.saved)){toast('下着ジェネレーターのデータではないようです');return}const a=norS(o).saved;S.saved=S.saved.concat(a).slice(0,200);commit();toast(a.length+'件を読み込みました')}
 function openGuide(){openM(`<div class="guide">
-<div class="hero hero2">
-<div class="hc l"><p class="hb">今日の下着<br>どうしよう…</p><div class="hi1">${partArt(okr({t:'none',b:'std',w:{k:'box',c:'black',b:'vpink'}}),'w')}</div></div>
-<div class="hc r"><p class="hb pk">そんな時は<br><em>このツール！</em></p><div class="hi2">${HI}</div></div>
-<div class="htitle"><span>AIチャット・ロールプレイ用　※18歳以上専用</span><b><em>下着</em>ジェネレーター</b></div>
-</div>
+<div class="hero hero2"><div class="htitle"><span>AIチャット・ロールプレイ用　※18歳以上専用</span><b><em>下着</em>ジェネレーター</b></div></div>
 <p>AIチャットのロールプレイで、自分が着ている下着を決めるツールです。絵と説明文ができて、<mark>そのままチャットに貼れます</mark>。</p>
 <p class="sh">使い方</p><ol class="gsteps">
 <li><b>性別・気分・シーンを選ぶ</b><span>「セクシー度」で、普段使いからがっつりまで変えられます。</span></li>
