@@ -872,6 +872,7 @@ html,body{background:var(--band)!important}
 .acts .mini{margin:0!important;padding:4px 14px!important}
 .pkv{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:center}
 .pkv{height:128px}.pkv .plate{margin:0}.pkv .art{max-height:108px}.pkv p:only-child{grid-column:1/-1}.pkv p{margin:0;font-weight:700;font-size:13px;line-height:1.5}
+.svb{display:block;width:100%;min-height:48px;margin:0 0 12px;font-size:15px}
 .shot{display:block;width:100%;height:auto;border:1.5px solid var(--frame);-webkit-touch-callout:default}
 .abar:not([hidden]){grid-template-columns:minmax(0,.7fr) minmax(0,1.5fr) minmax(0,1.5fr)!important}
 .abar button{padding:4px 6px!important;font-size:13px!important}
@@ -886,6 +887,9 @@ html,body{background:var(--band)!important}
 .heroT .hheart.b{right:auto;left:44px;top:112px;width:28px;color:var(--cy);transform:rotate(10deg)}
 .heroT .hheart.b{top:auto!important;bottom:62px}
 @media(min-width:900px){.abar:not([hidden]){display:none!important}}
+/* iPhoneの幅で「シーン」の最後の文字が切れないようにする */
+@media(min-width:375px) and (max-width:409px){.panel .sg button{padding:0 5px!important}}
+@media(min-width:375px) and (max-width:384px){.panel .sg button{padding:0 4px!important}}
 /* スマホ：ページ全体は動かさず、中身だけをスクロールする（下のメニューが浮くのを防ぐ） */
 @media(max-width:899px){html{height:100%;overflow:hidden!important}body{height:100%;height:100dvh;box-sizing:border-box;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}body.lock{position:static!important}body.lock,body:has(>.modal:not([hidden])){overflow:hidden!important}}
 </style>
@@ -1548,6 +1552,16 @@ function setv(f,id){const r=S.r,k=ctx.k;if(!ctx.sn){snap();ctx.sn=true}
  if(f==='m'&&!MATS[id].pr&&r.p!=='muji'){r.p='muji';S.lk.p=false}
  if(f==='ek'&&r.e.c===r.c&&id!=='none')r.e.c=r.c==='white'?'pink':'white';
  commit();openPick(k)}
+/* 画像の保存：Claudeの中では専用の保存機能、ふつうのサイトでは共有メニューかダウンロードを使う */
+let shot=null;
+const DL=(async()=>{try{return window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){return null}})();
+let dl=null;DL.then(d=>{dl=d});
+async function saveImg(){if(!shot)return;const {blob,name}=shot;
+ if(window.claude&&window.claude.use&&!dl){toast('準備しています…');dl=await Promise.race([DL,new Promise(r=>setTimeout(()=>r(null),6000))])}
+ if(dl){try{await dl.save({filename:name,data:blob});toast('画像を保存しました')}catch(e){const c=e&&e.code;if(c==='declined')return;toast(c==='rate_limited'?'少し待ってから、もう一度押してください':'ここでは保存できませんでした。ブラウザで開くと保存できます')}return}
+ const f=typeof File==='function'?new File([blob],name,{type:'image/png'}):null;
+ if(f&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}
+ const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 async function toImg(){
  const r=S.r,a=mkArt(r),W=1080,k=2.6,hh=a.h*k,H=Math.round(hh+290),cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${a.w*k}" height="${hh}" viewBox="0 0 ${a.w} ${a.h}">${a.s}</svg>`);await new Promise((y,n)=>{im.onload=y;im.onerror=n});
@@ -1555,7 +1569,8 @@ async function toImg(){
  const F=s=>`800 ${s}px "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif`;c.textBaseline='middle';c.fillStyle='#fff';c.font=F(40);c.fillText('下着ジェネレーター',102,50);[['#18d6f0',13],['#ff2d95',11]].forEach(([q,v])=>{c.fillStyle=q;c.beginPath();c.arc(36+v*2.200,22+v*2.200,23.100,0,7);c.fill()});c.save();c.translate(36,22);c.scale(2.200,2.200);c.fillStyle='#fff';c.fill(new Path2D(HP2));c.restore();
  c.drawImage(im,(W-a.w*k)/2,122,a.w*k,hh);
  c.fillStyle='#15131c';c.textAlign='center';const t=title(r);let z=44;c.font=F(z);while(c.measureText(t).width>W-80&&z>24){z-=2;c.font=F(z)}c.fillText(t,W/2,H-108);c.font=F(22);c.fillStyle='#6d6676';c.fillText('© AngelSuccubus',W/2,H-48);
- openM(`<h3>画像にしました</h3><p class="muted">画像を長押し（パソコンは右クリック）すると保存できます。</p><img class="shot" src="${cv.toDataURL('image/png')}" alt="${esc(t)}の画像"><div class="mb"><button class="ol" data-act="mclose">閉じる</button></div>`)}catch(e){toast('画像を作れませんでした')}}
+ const blob=await new Promise((y,n)=>cv.toBlob(b=>b?y(b):n(),'image/png'));shot={blob,name:'shitagi.png'};
+ openM(`<h3>画像にしました</h3><button class="pri svb" data-act="imgsave">画像を保存</button><img class="shot" src="${cv.toDataURL('image/png')}" alt="${esc(t)}の画像"><div class="mb"><button class="ol" data-act="mclose">閉じる</button></div>`)}catch(e){toast('画像を作れませんでした')}}
 function showRes(){const e=$('.bxn.ttl');if(!e||matchMedia('(min-width:900px)').matches)return;sBox().scrollTo({top:e.getBoundingClientRect().top+sBox().scrollTop-10,behavior:'instant'})}
 function doImport(t){let o;try{o=JSON.parse(t)}catch(e){toast('読み込めないデータです');return}if(!o||o.app!=='shitagi-gen'||!Array.isArray(o.saved)){toast('下着ジェネレーターのデータではないようです');return}const a=norS(o).saved;S.saved=S.saved.concat(a).slice(0,200);commit();toast(a.length+'件を読み込みました')}
 function openGuide(){openM(`<div class="guide">
@@ -1606,6 +1621,7 @@ document.addEventListener('click',e=>{
   case 'cps':copy(wrap(shortT(S.r)),'短い説明をコピーしました');break;
   case 'cpl':copy(wrap(longT(S.r)),'長い説明をコピーしました');break;
   case 'img':toImg();break;
+  case 'imgsave':saveImg();break;
   case 'save':if(S.saved[0]&&JSON.stringify(S.saved[0].r)===JSON.stringify(okr(S.r))){toast('もう保存してあります');break}S.saved.unshift({id:uid(),r:okr(S.r),memo:''});store();toast('保存しました');break;
   case 'sopen':if(sv()){snap();S.r=okr(sv().r);tab='main';commit();sBox().scrollTo(0,0);showRes()}break;
   case 'ss':if(sv())copy(wrap(shortT(sv().r)));break;
